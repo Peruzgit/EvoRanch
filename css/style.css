@@ -1,0 +1,134 @@
+/* ───────── Variabili ───────── */
+:root {
+  --bg: #1a1626;
+  --bg-2: #241e35;
+  --panel: #2e2644;
+  --panel-border: #4a3f6b;
+  --text: #f1ecff;
+  --text-dim: #a99ec9;
+  --accent: #ffcf4a;
+  --ok: #6be38a;
+  --danger: #ff5d6c;
+
+  --fuoco: #ff6b3d;
+  --acqua: #3d9bff;
+  --natura: #4cc764;
+  --elettro: #ffd23d;
+
+  --radius: 6px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-pixel: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.45;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ───────── Layout ───────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--bg-2);
+  border-bottom: 3px solid var(--panel-border);
+}
+
+.logo {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+}
+.logo span { color: var(--accent); }
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.footer {
+  text-align: center;
+  padding: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* ───────── Componenti ───────── */
+.panel {
+  background: var(--panel);
+  border: 2px solid var(--panel-border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 0 #0006;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.notice { color: var(--text-dim); }
+.status-ok { color: var(--ok); font-weight: bold; }
+.status-error { color: var(--danger); font-weight: bold; }
+
+.grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.card {
+  background: var(--bg-2);
+  border: 2px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+}
+.card h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+.card p { margin: 0.25rem 0; color: var(--text-dim); }
+
+.card[data-element="fuoco"]   { border-left: 6px solid var(--fuoco); }
+.card[data-element="acqua"]   { border-left: 6px solid var(--acqua); }
+.card[data-element="natura"]  { border-left: 6px solid var(--natura); }
+.card[data-element="elettro"] { border-left: 6px solid var(--elettro); }
+
+.tag {
+  display: inline-block;
+  padding: 0 0.4rem;
+  margin-right: 0.25rem;
+  border-radius: 3px;
+  background: #0004;
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+}
+
+.stats {
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+/* ───────── Mobile ───────── */
+@media (max-width: 600px) {
+  main { padding: 0.5rem; }
+  .logo { font-size: 1.2rem; }
+}

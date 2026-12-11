@@ -1,0 +1,10 @@
+{
+  "name": "evoranch",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser game statico: Creature Collector + Allevamento + Auto-Battler Roguelite",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}
