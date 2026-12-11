@@ -226,7 +226,7 @@ export const BOSSES = {
   },
   leviatano: {
     id: 'leviatano', name: 'Leviatano Primordiale', element: 'acqua', archetype: 'tank', boss: true,
-    stats: { hp: 380, atk: 15, spd: 10 },
+    stats: { hp: 340, atk: 14, spd: 10 },
     traits: ['rigenerazione', 'colpo_critico'],
     // Seconda fase: a metà HP si cura e cambia elemento
     phase2: { atHpPct: 0.5, healPct: 0.3, element: 'fuoco', atkBonus: 6 },
@@ -238,7 +238,7 @@ export const BOSSES = {
 // Quale boss appare in quale round, e con quanti gregari (forme di stadio 1 casuali)
 export const BOSS_ROUNDS = {
   5: { boss: 'colosso_fango', minions: 1, minionLevel: 3 },
-  10: { boss: 'leviatano', minions: 2, minionLevel: 6 },
+  10: { boss: 'leviatano', minions: 2, minionLevel: 5 },
 };
 
 // Starter sbloccabili con la meta-progressione

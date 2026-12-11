@@ -6,12 +6,13 @@ Creature Collector + Allevamento + Auto-Battler Roguelite. Sito 100% statico (Gi
 | Risorsa | Regola |
 |---|---|
 | Cuori | 3 a inizio run. Sconfitta = −1. A 0 → Game Over |
-| Monete | 10 a inizio run. Fine round: +6 vittoria / +3 sconfitta, +1 ogni 10 monete risparmiate (max +2) |
+| Monete | 10 a inizio run. Fine round: +7 vittoria / +5 sconfitta, +1 ogni 10 monete risparmiate (max +2) |
 | Energia | 3 per round, non si accumula. Ogni acquisto applicato costa 1 Energia + prezzo in monete |
 
 ## 2. Shop
 - 3 slot casuali, reroll 2 monete, si rinnova gratis ogni round.
-- Prezzi: Cibo 3, Mutazione 5, Uovo 6.
+- Prezzi: Cibo 2, Mutazione 4, Uovo 4.
+- Fondere una creatura in un'altra non costa monete, solo 1 Energia.
 - Un oggetto si applica subito: compri → scegli la creatura bersaglio.
 
 ## 3. Creature
@@ -67,7 +68,8 @@ Stadio 1: dipende dall'elemento dominante. Stadio 2: Lv 6 + uno dei due tratti r
   - Tiratore: a distanza, −30% danno se in Prima Linea.
 - Barra energia (si carica attaccando/subendo) → abilità: Tank scudo, Assassino doppio colpo, Tiratore colpo perforante.
 - Movimento = sola animazione (scatto e ritorno).
-- Limite 60 azioni: vince la % HP residua più alta.
+- Furia dell'Arena: dall'azione 35 i danni crescono del 10% per azione.
+- Limite 70 azioni: vince la % HP residua più alta.
 - Tutta la casualità usa un RNG con seed.
 
 ### Sinergie
@@ -81,6 +83,7 @@ Stadio 1: dipende dall'elemento dominante. Stadio 2: Lv 6 + uno dei due tratti r
 | Acqua + Natura | +10% HP max |
 
 ## 6. Nemici
+- Si avanza di round anche perdendo; solo il boss finale, se perso, va riaffrontato (finché restano cuori).
 - Generati con seed dalle 21 forme; numero, livello e stadio scalano col round.
 - Round 5 Mini-Boss: Colosso di Fango + 1 gregario.
 - Round 10 Boss: Leviatano Primordiale, 2 fasi (a metà HP si cura e cambia elemento).
