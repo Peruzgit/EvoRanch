@@ -2,7 +2,7 @@
 
 import { FORMS, STARTERS, ARCHETYPES, ELEMENTS } from '../../../data/creatures.js';
 import { spriteImg } from '../../render/sprites.js';
-import { html } from '../dom.js';
+import { html, tip } from '../dom.js';
 
 // `isUnlocked(starter)` arriva dalla meta-progressione (step 6)
 export function titleScreen({ isUnlocked }) {
@@ -33,14 +33,13 @@ export function titleScreen({ isUnlocked }) {
         </details>
       </div>
 
-      <div class="panel how-to">
-        <h2>Come si gioca</h2>
-        <ol>
-          <li><b>Ranch</b>: hai 3 ⚡ Energia per round. Ogni oggetto dello shop costa monete 🪙 e 1 ⚡.</li>
-          <li><b>Cibi</b>: +1 livello e affinità elementale. A Lv 3 e Lv 6 la creatura evolve: la forma dipende dall'affinità dominante e dai tratti.</li>
-          <li><b>Arena</b>: le creature combattono da sole. Schiera bene la Prima e la Seconda Linea e cerca le sinergie di elemento.</li>
-          <li>Hai 3 ❤ cuori: ogni sconfitta ne costa uno. Batti il Boss del round 10 per vincere!</li>
-        </ol>
+      <div class="how-steps">
+        ${[
+          ['🍒', 'Nutri', 'Trascina i cibi sulle creature: +1 livello e affinità elementale. Ogni azione costa 1 ⚡.'],
+          ['✨', 'Evolvi', 'A Lv 3 e Lv 6 le creature evolvono: la forma dipende dall\'affinità dominante e dai tratti.'],
+          ['🗺', 'Schiera', 'Trascina le creature tra Prima e Seconda Linea e cerca le sinergie di elemento.'],
+          ['⚔', 'Combatti', 'La battaglia è automatica. Hai 3 ❤: batti il Boss del round 10 per vincere!'],
+        ].map(([icon, name, desc], i) => `${i ? '<span class="how-arrow">➜</span>' : ''}<div class="how-step" ${tip(desc)}><span>${icon}</span><b>${name}</b></div>`)}
       </div>
     </section>`;
 }

@@ -1,129 +1,202 @@
-// Schermata del Ranch: squadra, shop (dispensa), sinergie.
+// Schermata del Ranch: pascolo animato (canvas), scheda visiva della creatura selezionata,
+// dispensa a tessere (da trascinare sulle creature) e sinergie a icone.
+// I testi descrittivi stanno nei tooltip: a schermo restano icone, barre e numeri.
 
-import { FORMS, ELEMENTS, ARCHETYPES } from '../../../data/creatures.js';
+import { FORMS, ELEMENTS, ARCHETYPES, ELEMENT_IDS } from '../../../data/creatures.js';
 import { FOODS, TRAITS, ITEM_CATEGORIES } from '../../../data/items.js';
 import { RULES } from '../../../data/rules.js';
+import { SYNERGIES } from '../../../data/synergies.js';
 import { energyCost } from '../../sim/run.js';
-import { spriteImg, eggImg } from '../../render/sprites.js';
+import { battleStats, getElement, dominantAffinity } from '../../sim/creature.js';
+import { countElements } from '../../sim/synergies.js';
+import { spriteImg, eggImg, getSpriteUrl } from '../../render/sprites.js';
 import { html, tip } from '../dom.js';
 import { hud } from './hud.js';
-import { elementChip, traitChip, archetypeChip, stageChip, statsBlock, affinityBars, evolutionHint, synergyPanel, getElement } from '../format.js';
+
+export const ARCH_ICONS = { tank: '🛡', assassino: '🗡', tiratore: '🏹' };
+const STAT_MAX = { hp: 220, atk: 45, spd: 32 }; // per la lunghezza delle barre
+
+// ───────── Dispensa ─────────
 
 function slotInfo(slot) {
   if (slot.category === 'food') {
     const f = FOODS[slot.id];
-    return {
-      visual: `<span class="item-icon">${f.icon}</span>`,
-      name: f.name,
-      desc: `${f.desc} +${RULES.foodAffinityGain} affinità ${ELEMENTS[f.element].icon}, +1 livello.`,
-      element: f.element,
-    };
+    return { visual: `<span class="tile-icon">${f.icon}</span>`, name: f.name, desc: `${f.desc}\n+${RULES.foodAffinityGain} affinità ${ELEMENTS[f.element].icon} · +1 livello`, element: f.element };
   }
   if (slot.category === 'mutation') {
     const t = TRAITS[slot.id];
-    return { visual: `<span class="item-icon">${t.icon}</span>`, name: t.name, desc: `${t.desc} (${t.type})` };
+    return { visual: `<span class="tile-icon">${t.icon}</span>`, name: `Mutazione: ${t.name}`, desc: `${t.desc}\nTrascinala su una creatura (max ${RULES.maxTraits} tratti).` };
   }
   const f = FORMS[slot.id];
   return {
-    visual: eggImg(slot.id, 'small'),
+    visual: eggImg(slot.id, 'tile-egg'),
     name: `Uovo di ${f.name}`,
-    desc: `Schiudi: un nuovo ${f.name} (${ARCHETYPES[f.archetype].name.split(' /')[0]}). Fondi: +1 livello e +${RULES.fusion.eggStatBonus * 100}% statistiche a una creatura.`,
+    desc: `Sul prato: si schiude un ${f.name} ${ARCH_ICONS[f.archetype]}.\nSu una creatura: +1 livello e +${RULES.fusion.eggStatBonus * 100}% statistiche.`,
     element: f.element,
   };
 }
 
-function shopSlot(run, slot, index, pending) {
+function tile(run, slot, index, pending) {
   const info = slotInfo(slot);
-  const selected = pending?.index === index && (pending.type === 'slot' || pending.type === 'egg-fuse');
+  const selected = pending && pending.type !== 'fuse' && pending.index === index;
   const cost = energyCost(run, slot.category);
-  const affordable = !slot.sold && run.coins >= slot.price && run.energy >= cost;
-  const eggChoice = selected && slot.category === 'egg' && pending.type === 'slot'
-    ? `<div class="egg-choice">
-        <button class="btn small" data-action="egg-hatch" data-index="${index}" ${run.team.length >= RULES.maxTeam ? `disabled ${tip('Squadra al completo')}` : ''}>🐣 Schiudi</button>
-        <button class="btn small" data-action="egg-fuse" data-index="${index}">🧬 Fondi</button>
+  const poor = run.coins < slot.price || run.energy < cost;
+  if (slot.sold) return `<div class="tile sold" ${tip('Venduto')}><div class="tile-visual">✓</div></div>`;
+  const choices = selected && slot.category === 'egg' && pending.type === 'slot'
+    ? `<div class="tile-choices">
+        <button class="btn tiny" data-action="egg-hatch" data-index="${index}" ${run.team.length >= RULES.maxTeam ? 'disabled' : ''} ${tip('Schiudi')}>🐣</button>
+        <button class="btn tiny" data-action="egg-fuse" data-index="${index}" ${tip('Fondi in una creatura')}>🧬</button>
       </div>`
     : '';
   return html`
-    <div class="shop-slot cat-${slot.category} ${slot.sold ? 'sold' : ''} ${selected ? 'selected' : ''} ${affordable ? '' : 'unaffordable'}"
-         ${slot.sold ? '' : `data-action="slot" data-index="${index}" role="button" tabindex="0"`}
-         ${info.element ? `data-element="${info.element}"` : ''}>
-      <div class="slot-visual">${info.visual}</div>
-      <div class="slot-body">
-        <small class="slot-cat">${ITEM_CATEGORIES[slot.category].name}</small>
-        <b>${info.name}</b>
-        <p>${info.desc}</p>
-        ${eggChoice}
-      </div>
-      <div class="slot-price">${slot.sold ? 'Venduto' : `🪙 ${slot.price}<br>⚡ ${cost}`}</div>
+    <div class="tile cat-${slot.category} ${selected ? 'selected' : ''} ${poor ? 'poor' : ''}" ${info.element ? `data-element="${info.element}"` : ''}
+         data-action="slot" data-index="${index}" data-drag-index="${index}" role="button" tabindex="0"
+         ${tip(`${info.name}\n${info.desc}\n🪙 ${slot.price} · ⚡ ${cost}`)}>
+      <div class="tile-visual">${info.visual}</div>
+      ${choices || `<span class="tile-price">${slot.price}🪙</span>
+      <span class="tile-cat">${ITEM_CATEGORIES[slot.category].name.split(' ')[0]}</span>`}
     </div>`;
 }
 
-function creatureCard(run, c, pending, known) {
+// ───────── Scheda della creatura ─────────
+
+function statBar(icon, label, value, max, cls) {
+  return `<div class="stat-row" ${tip(label)}><span>${icon}</span><i><b class="${cls}" style="width:${Math.min(100, (value / max) * 100)}%"></b></i><small>${value}</small></div>`;
+}
+
+function levelPips(c) {
+  const pips = Array.from({ length: RULES.stageLevels[2] }, (_, i) => {
+    const lv = i + 1;
+    const evo = RULES.stageLevels.includes(lv) && lv > 1;
+    return `<span class="pip-lv ${c.level >= lv ? 'on' : ''} ${evo ? 'evo' : ''}"></span>`;
+  }).join('');
+  const extra = c.level > RULES.stageLevels[2] ? `<small>+${c.level - RULES.stageLevels[2]}</small>` : '';
+  return `<div class="level-pips" ${tip(`Livello ${c.level}\nOgni cibo dà +1 livello. A Lv ${RULES.stageLevels[1]} e Lv ${RULES.stageLevels[2]} la creatura evolve (★).`)}><b>Lv ${c.level}</b>${pips}${extra}</div>`;
+}
+
+function evoPreview(c, known) {
   const form = FORMS[c.formId];
-  const targeting = pending && (pending.type === 'slot' || pending.type === 'egg-fuse' || pending.type === 'fuse');
-  const isFuseSource = pending?.type === 'fuse' && pending.sourceUid === c.uid;
-  const traitSlots = Array.from({ length: RULES.maxTraits }, (_, i) =>
-    c.traits[i] ? traitChip(c.traits[i]) : `<span class="chip empty" ${tip('Slot tratto libero: compra una Mutazione')}>slot libero</span>`).join('');
-  return html`
-    <article class="creature-card ${targeting && !isFuseSource ? 'targetable' : ''} ${isFuseSource ? 'fuse-source' : ''}"
-             data-action="creature" data-uid="${c.uid}" data-element="${getElement(c)}" ${targeting ? 'role="button" tabindex="0"' : ''}>
-      <div class="card-top">
-        ${spriteImg(form, 'big')}
-        <div>
-          <h3 ${tip(form.desc)}>${form.name}</h3>
-          <div class="chips">${stageChip(c)} ${elementChip(getElement(c))} ${archetypeChip(form.archetype)}</div>
-          ${statsBlock(c)}
-        </div>
-      </div>
-      ${affinityBars(c)}
-      <div class="chips traits">${traitSlots}</div>
-      <p class="evo-hint">${evolutionHint(c, known)}</p>
-      ${run.team.length > 1 && !pending ? `<button class="btn tiny ghost" data-action="start-fuse" data-uid="${c.uid}" ${tip('Sacrifica questa creatura per potenziarne un\'altra: le passa un tratto e il 30% delle statistiche. Costa 1 ⚡.')}>🧬 Fondi in…</button>` : ''}
-    </article>`;
-}
+  if (!form.evolutions.length) return `<div class="evo-tree"><span class="evo-final" ${tip('Forma finale raggiunta')}>🏆</span></div>`;
+  const img = (id) => (known(id)
+    ? `<img class="sprite small" src="${getSpriteUrl(FORMS[id])}" alt="${FORMS[id].name}">`
+    : `<img class="sprite small silhouette" src="${getSpriteUrl(FORMS[id])}" alt="???">`);
+  const name = (id) => (known(id) ? FORMS[id].name : '???');
+  const nextLv = RULES.stageLevels[form.stage + 1];
 
-function pendingBanner(run, pending) {
-  if (!pending) return '';
-  let text = '';
-  if (pending.type === 'fuse') {
-    text = `Scegli la creatura che riceverà <b>${FORMS[run.team.find((c) => c.uid === pending.sourceUid).formId].name}</b>`;
-  } else {
-    const slot = run.shop[pending.index];
-    const name = slotInfo(slot).name;
-    if (pending.type === 'egg-fuse') text = `Scegli in quale creatura fondere <b>${name}</b>`;
-    else if (slot.category === 'egg') text = `<b>${name}</b>: schiudilo o fondilo`;
-    else if (slot.category === 'food') text = `Scegli chi nutrire con <b>${name}</b>`;
-    else text = `Scegli chi riceve la mutazione <b>${name}</b>`;
+  if (form.stage === 0) {
+    const dominant = dominantAffinity(c.affinity, form.element);
+    const chosen = (form.evolutions.find((e) => e.element === dominant) ?? form.evolutions[0]).to;
+    return html`<div class="evo-tree">
+      ${form.evolutions.map((e) => `<div class="evo-opt ${e.to === chosen ? 'next' : ''}"
+          ${tip(`${name(e.to)}\nA Lv ${nextLv} con affinità ${ELEMENTS[e.element].name} dominante${e.to === chosen ? '\n→ è la strada attuale' : ''}`)}>
+          ${img(e.to)}<span>${ELEMENTS[e.element].icon}</span></div>`)}
+    </div>`;
   }
-  return `<div class="pending-banner">${text} <button class="btn small ghost" data-action="cancel">Annulla (Esc)</button></div>`;
+  return html`<div class="evo-tree">
+    ${form.evolutions.map((e) => {
+      const has = e.traits.some((t) => c.traits.includes(t));
+      return `<div class="evo-opt ${has ? 'next' : ''}" ${tip(`${name(e.to)}\nA Lv ${nextLv} + uno di questi tratti: ${e.traits.map((t) => TRAITS[t].name).join(', ')}`)}>
+        ${img(e.to)}<span>${e.traits.map((t) => `<em class="${c.traits.includes(t) ? 'own' : ''}">${TRAITS[t].icon}</em>`).join('')}</span></div>`;
+    })}
+  </div>`;
 }
 
-export function ranchScreen({ run, pending, known }) {
-  const canFight = run.team.length > 0;
+function creatureDetail(run, c, known, pending) {
+  if (!c) return '<p class="notice">Seleziona una creatura nel pascolo.</p>';
+  const form = FORMS[c.formId];
+  const s = battleStats(c);
+  const el = getElement(c);
+  const arch = ARCHETYPES[form.archetype];
+  const traits = Array.from({ length: RULES.maxTraits }, (_, i) => {
+    const t = c.traits[i] && TRAITS[c.traits[i]];
+    return t
+      ? `<span class="trait-badge ${t.type}" ${tip(`${t.name} (${t.type})\n${t.desc}`)}>${t.icon}</span>`
+      : `<span class="trait-badge empty" ${tip('Slot tratto libero: trascina qui una Mutazione')}>＋</span>`;
+  }).join('');
+  const maxAff = Math.max(10, ...ELEMENT_IDS.map((e) => c.affinity[e]));
+  const aff = ELEMENT_IDS.map((e) => `<div class="aff-mini" ${tip(`Affinità ${ELEMENTS[e].name}: ${c.affinity[e]}\nLa più alta decide elemento ed evoluzione.`)}>
+      <span>${ELEMENTS[e].icon}</span><i><b class="bg-${e}" style="height:${(c.affinity[e] / maxAff) * 100}%"></b></i></div>`).join('');
+
+  return html`
+    <div class="detail-head">
+      ${spriteImg(form, 'big')}
+      <div>
+        <h3 ${tip(form.desc)}>${form.name}</h3>
+        <div class="badges">
+          <span class="badge el-${el}" ${tip(`Elemento ${ELEMENTS[el].name}`)}>${ELEMENTS[el].icon}</span>
+          <span class="badge" ${tip(`${arch.name}\n${arch.desc}\nAbilità: ${arch.ability.name}: ${arch.ability.desc}`)}>${ARCH_ICONS[form.archetype]}</span>
+          ${run.team.length > 1 && !pending ? `<button class="badge btn-badge" data-action="start-fuse" data-uid="${c.uid}" ${tip('Fondi questa creatura in un\'altra: le passa un tratto e il 30% delle statistiche (1 ⚡)')}>🧬</button>` : ''}
+        </div>
+        ${levelPips(c)}
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="stat-bars">
+        ${statBar('❤', `Punti Vita: ${s.maxHp}`, s.maxHp, STAT_MAX.hp, 'hp')}
+        ${statBar('⚔', `Attacco: ${s.atk}`, s.atk, STAT_MAX.atk, 'atk')}
+        ${statBar('💨', `Velocità: ${s.spd}`, s.spd, STAT_MAX.spd, 'spd')}
+      </div>
+      <div class="aff-group">${aff}</div>
+    </div>
+    <div class="detail-foot">
+      <div class="traits-row">${traits}</div>
+      <span class="evo-arrow-small" ${tip('Evoluzioni possibili')}>➜</span>
+      ${evoPreview(c, known)}
+    </div>`;
+}
+
+// ───────── Sinergie ─────────
+
+function synergyBadges(team) {
+  const counts = countElements(team);
+  return SYNERGIES.map((s) => {
+    const active = Object.entries(s.requires).every(([el, n]) => (counts[el] ?? 0) >= n);
+    const icons = Object.entries(s.requires).map(([el, n]) => ELEMENTS[el].icon.repeat(n)).join('');
+    return `<span class="syn-badge ${active ? 'active' : ''}" ${tip(`${s.name}${active ? ' (ATTIVA)' : ''}\n${s.desc}`)}>${icons}</span>`;
+  }).join('');
+}
+
+// ───────── Schermata ─────────
+
+function hintBar(run, pending) {
+  if (!pending) return '';
+  let text;
+  if (pending.type === 'fuse') text = '🧬 Tocca la creatura che riceverà la fusione';
+  else if (pending.type === 'egg-fuse') text = '🧬 Tocca la creatura in cui fondere l\'uovo';
+  else if (run.shop[pending.index].category === 'egg') text = '🥚 Trascinalo sul prato o scegli 🐣 / 🧬';
+  else text = '👆 Tocca o trascina su una creatura';
+  return `<div class="pending-banner">${text}<button class="btn small ghost" data-action="cancel" ${tip('Annulla (Esc)')}>✕</button></div>`;
+}
+
+export function ranchScreen({ run, pending, known, selectedUid }) {
+  const selected = run.team.find((c) => c.uid === selectedUid) ?? run.team[0];
+  const portraits = Array.from({ length: RULES.maxTeam }, (_, i) => {
+    const c = run.team[i];
+    if (!c) return `<span class="portrait empty" ${tip('Posto libero: schiudi un uovo')}>＋</span>`;
+    return `<button class="portrait ${c === selected ? 'selected' : ''}" data-action="creature" data-uid="${c.uid}" data-element="${getElement(c)}" ${tip(`${FORMS[c.formId].name} · Lv ${c.level}`)}>${spriteImg(FORMS[c.formId], 'mid')}</button>`;
+  }).join('');
+
   return html`
     ${hud(run)}
-    ${pendingBanner(run, pending)}
-    <div class="ranch-layout">
-      <section class="panel team-panel">
-        <h2>Il tuo Ranch <small>(${run.team.length}/${RULES.maxTeam})</small></h2>
-        <div class="team-grid">${run.team.map((c) => creatureCard(run, c, pending, known))}</div>
-      </section>
-
-      <section class="panel shop-panel">
-        <h2>Dispensa</h2>
-        <div class="shop">${run.shop.map((slot, i) => shopSlot(run, slot, i, pending))}</div>
-        <button class="btn ghost" data-action="reroll" ${run.coins < RULES.shop.rerollCost ? 'disabled' : ''}
-          ${tip('Sostituisce tutti gli oggetti della dispensa')}>🎲 Rinnova (🪙 ${RULES.shop.rerollCost})</button>
-      </section>
+    ${hintBar(run, pending)}
+    <div class="ranch-grid">
+      <div class="pasture-wrap">
+        <div id="ranch-mount" class="ranch-mount"></div>
+        <div class="team-strip">${portraits}</div>
+      </div>
+      <aside class="panel detail-panel">${creatureDetail(run, selected, known, pending)}</aside>
     </div>
 
-    <section class="panel">
-      <h2>Sinergie</h2>
-      ${synergyPanel(run.team)}
+    <section class="panel dispensa">
+      <div class="tiles">${run.shop.map((slot, i) => tile(run, slot, i, pending))}</div>
+      <button class="tile reroll" data-action="reroll" ${run.coins < RULES.shop.rerollCost ? 'disabled' : ''} ${tip(`Rinnova la dispensa (🪙 ${RULES.shop.rerollCost})`)}>
+        <div class="tile-visual"><span class="tile-icon">🎲</span></div><span class="tile-price">${RULES.shop.rerollCost}🪙</span>
+      </button>
+      <div class="syn-wrap" ${tip('Sinergie di elemento: si attivano in battaglia')}>${synergyBadges(run.team)}</div>
     </section>
 
     <div class="action-bar">
-      <span class="notice">${run.energy > 0 ? `Ti restano ${run.energy} ⚡: usale prima di combattere!` : 'Energia esaurita: pronto per l\'Arena.'}</span>
-      <button class="btn primary" data-action="fight" ${canFight ? '' : 'disabled'}>⚔ Vai all'Arena</button>
+      <span class="energy-big" ${tip('Energia: ogni azione nel Ranch ne costa 1')}>${Array.from({ length: RULES.energyPerRound }, (_, i) => `<span class="pip ${i < run.energy ? 'on' : ''}">⚡</span>`).join('')}</span>
+      <button class="btn primary big" data-action="fight" ${run.team.length ? '' : 'disabled'}>⚔ Arena</button>
     </div>`;
 }

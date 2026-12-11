@@ -20,16 +20,6 @@ function frame(title, body, { closable = true } = {}) {
 export function modalHtml(modal, run) {
   if (!modal) return '';
 
-  if (modal.type === 'evolution') {
-    const body = modal.evolutions.map(({ from, to }) => html`
-      <div class="evo-row">
-        ${spriteImg(FORMS[from], 'big')}<span class="evo-arrow">➜</span>${spriteImg(FORMS[to], 'big glow')}
-      </div>
-      <p><b>${FORMS[from].name}</b> si è evoluto in <b>${FORMS[to].name}</b>!</p>
-      <p class="notice">${FORMS[to].desc}</p>`).join('');
-    return frame('✨ Evoluzione!', `${body}<button class="btn primary" data-action="cancel">Fantastico!</button>`);
-  }
-
   if (modal.type === 'replace-trait') {
     const c = run.team.find((x) => x.uid === modal.uid);
     const incoming = TRAITS[run.shop[modal.index].id];

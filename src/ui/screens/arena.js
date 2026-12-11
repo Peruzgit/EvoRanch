@@ -3,6 +3,7 @@
 //   modalità 'battle'    → riquadro messaggi, velocità, cronaca, esito finale
 
 import { RULES } from '../../../data/rules.js';
+import { ELEMENTS } from '../../../data/creatures.js';
 import { activeSynergies } from '../../sim/synergies.js';
 import { getArchetype, getDef } from '../../sim/creature.js';
 import { html, tip } from '../dom.js';
@@ -11,13 +12,16 @@ import { stageChip, elementChip, archetypeChip, statsBlock, traitChip } from '..
 
 function synergyList(team) {
   const list = activeSynergies(team);
-  if (!list.length) return '<span class="notice">nessuna</span>';
-  return list.map((s) => `<span class="synergy active" ${tip(s.desc)}>✨ ${s.name}</span>`).join(' ');
+  if (!list.length) return '<span class="notice">—</span>';
+  return list.map((s) => {
+    const icons = Object.entries(s.requires).map(([el, n]) => ELEMENTS[el].icon.repeat(n)).join('');
+    return `<span class="syn-badge active" ${tip(`${s.name}\n${s.desc}`)}>${icons}</span>`;
+  }).join(' ');
 }
 
 // Scheda della creatura sotto il mouse (aggiornata direttamente, senza ridisegnare la pagina)
 export function unitInfoHtml(unit) {
-  if (!unit) return '<p class="notice">Passa sopra una creatura (o toccala) per vederne i dettagli.</p>';
+  if (!unit) return '<p class="notice">👆 Passa sopra una creatura per i dettagli</p>';
   const c = unit.creature;
   const def = getDef(c);
   const traits = c.traits.length ? c.traits.map(traitChip).join('') : '<span class="notice">nessun tratto</span>';
@@ -40,18 +44,16 @@ export function arenaScreen({ run, arena, speed }) {
       <div class="arena-wrap"><div id="arena-mount" class="arena-mount"></div></div>
       <div class="arena-panels">
         <section class="panel">
-          <h2>Schieramento</h2>
-          <p>Trascina le tue creature sulle piattaforme, oppure tocca una creatura e poi una piattaforma.</p>
           <p class="legend">
-            <span class="dot front"></span> <b>Prima Linea</b>: riceve gli attacchi in mischia.
-            <span class="dot back"></span> <b>Seconda Linea</b>: protetta, ideale per i Tiratori.
+            ✋ Trascina sulle piattaforme
+            <span ${tip('Prima Linea: riceve gli attacchi in mischia')}><span class="dot front"></span> Prima</span>
+            <span ${tip('Seconda Linea: protetta dalla mischia, ideale per i Tiratori')}><span class="dot back"></span> Seconda</span>
           </p>
           <div id="unit-info" class="unit-info">${unitInfoHtml(null)}</div>
         </section>
         <section class="panel">
-          <h2>Sinergie</h2>
-          <p><b class="ally">Tu:</b> ${synergyList(run.team)}</p>
-          <p><b class="foe">Avversari:</b> ${synergyList(enemy.team)}</p>
+          <p><b class="ally">✨ Tu</b> ${synergyList(run.team)}</p>
+          <p><b class="foe">✨ Avversari</b> ${synergyList(enemy.team)}</p>
           ${run.round === RULES.miniBossRound || run.round === RULES.bossRound ? '<p class="boss-warning">⚠ Round del Boss!</p>' : ''}
         </section>
       </div>

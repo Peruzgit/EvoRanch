@@ -256,7 +256,8 @@ function cached(key, draw) {
 const VARIANT_OPTS = { front: {}, back: { back: true }, blink: { blink: true } };
 export const getSpriteCanvas = (def, variant = 'front') =>
   cached(`c:${def.id}:${variant}`, (g) => drawCreature(g, def, VARIANT_OPTS[variant])).canvas;
-export const getSpriteUrl = (def) => cached(`c:${def.id}:front`, (g) => drawCreature(g, def)).url;
+export const getSpriteUrl = (def, variant = 'front') =>
+  cached(`c:${def.id}:${variant}`, (g) => drawCreature(g, def, VARIANT_OPTS[variant])).url;
 
 // Sagoma bianca della creatura: si disegna sopra lo sprite per il "lampo" quando viene colpita
 const flashCache = new Map();
@@ -278,6 +279,7 @@ export function getFlashCanvas(def, variant = 'front') {
 
 export const SPRITE_SIZE = N;
 export const getEggUrl = (formId) => cached(`egg:${formId}`, (g) => drawEgg(g, formId)).url;
+export const getEggCanvas = (formId) => cached(`egg:${formId}`, (g) => drawEgg(g, formId)).canvas;
 
 export function spriteImg(def, cls = '') {
   return `<img class="sprite ${cls}" src="${getSpriteUrl(def)}" alt="${def.name}" width="${N}" height="${N}">`;
