@@ -3,7 +3,7 @@
 import { FORMS } from '../../data/creatures.js';
 import { TRAITS } from '../../data/items.js';
 import { relicHas } from '../sim/relicEffects.js';
-import { spriteImg } from '../render/sprites.js';
+import { spriteImg } from '../render/creatureArt.js';
 import { html } from './dom.js';
 import { traitChip } from './format.js';
 

@@ -5,13 +5,15 @@
 import { FORMS, ELEMENTS } from '../../data/creatures.js';
 import { getElement } from '../sim/creature.js';
 import { createRngState, rng } from '../sim/rng.js';
-import { getSpriteCanvas, getFlashCanvas, getEggCanvas, SPRITE_SIZE } from './sprites.js';
+import { artSize, drawCreature, drawEggArt, needs2DBreath } from './creatureArt.js';
 import { Effects } from './effects.js';
 
 export const RW = 960;
 export const RH = 400;
 const LOW = 4;
 const SCALE = 3;
+// lato del riquadro di una creatura nel pascolo (i modelli 3D sono un po' più piccoli dei vecchi sprite)
+const actorSize = () => artSize() * SCALE * (needs2DBreath() ? 1 : 0.8);
 const AREA = { minX: 70, maxX: 890, minY: 205, maxY: 385 }; // dove possono camminare (posizione dei piedi)
 
 // ───────── Sfondo ─────────
@@ -163,7 +165,7 @@ export class RanchScene {
   }
 
   creatureAt(x, y) {
-    const size = SPRITE_SIZE * SCALE;
+    const size = actorSize();
     const hit = [...this.actors.values()]
       .filter((a) => !a.leaving)
       .sort((a, b) => b.y - a.y)
@@ -205,7 +207,7 @@ export class RanchScene {
 
   pointFor(uid) {
     const a = this.actors.get(uid);
-    return a ? { x: a.x, y: a.y - SPRITE_SIZE * SCALE * 0.45 } : { x: RW / 2, y: RH / 2 };
+    return a ? { x: a.x, y: a.y - actorSize() * 0.45 } : { x: RW / 2, y: RH / 2 };
   }
 
   hop(uid, height = 26) {
@@ -342,12 +344,12 @@ export class RanchScene {
       ctx.restore();
     }
 
-    const size = SPRITE_SIZE * SCALE;
+    const size = actorSize();
     const sorted = [...this.actors.values()].sort((a, b) => a.y - b.y);
     for (const a of sorted) {
       const walking = a.wait <= 0 && !a.egg && !a.evolving;
       const bob = walking ? Math.abs(Math.sin(this.time / 110 + a.phase)) * 5 : 0;
-      const breath = walking ? 0 : Math.sin(this.time / 380 + a.phase) * 0.035;
+      const breath = walking || !needs2DBreath() ? 0 : Math.sin(this.time / 380 + a.phase) * 0.035;
       const w = size * (1 + breath);
       const h = size * (1 - breath);
       const x = a.x - w / 2;
@@ -378,20 +380,14 @@ export class RanchScene {
         const wobble = Math.sin(a.egg.t / (90 - k * 50)) * (0.08 + k * 0.25);
         ctx.translate(a.x, a.y);
         ctx.rotate(wobble);
-        ctx.drawImage(getEggCanvas(a.formId), -size / 2, -size + size * 0.08, size, size);
+        drawEggArt(ctx, a.formId, { x: -size / 2, y: -size + size * 0.08, w: size, h: size });
         ctx.restore();
         continue;
       }
       const def = FORMS[a.formId];
       const blink = ((this.time + a.phase * 1000) % 3600) < 130;
-      const sprite = getSpriteCanvas(def, blink ? 'blink' : 'front');
-      ctx.translate(x + (a.dir < 0 ? w : 0), y);
-      ctx.scale(a.dir < 0 ? -1 : 1, 1);
-      ctx.drawImage(sprite, 0, 0, w, h);
-      if (a.flash > 0) {
-        ctx.globalAlpha = Math.min(1, a.flash);
-        ctx.drawImage(getFlashCanvas(def, 'front'), 0, 0, w, h);
-      }
+      // il modello di fronte guarda a sinistra: se cammina verso destra lo specchiamo
+      drawCreature(ctx, def, { x, y, w, h, view: 'front', t: this.time + a.phase * 1000, mirror: a.dir > 0, pixelMirror: a.dir < 0, flash: a.flash, blink });
       ctx.restore();
     }
 

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>EvoRanch · Galleria 3D</title>
+<style>
+  body { margin: 0; padding: 20px; font-family: system-ui, sans-serif; background: #eef3f8; color: #1d2433; }
+  h1 { margin: 0 0 14px; font-size: 20px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .card { background: #fff; border-radius: 16px; padding: 8px; box-shadow: 0 4px 0 #d9e1ea; text-align: center; width: 168px; }
+  .card img { width: 168px; height: 168px; display: block; }
+  .card b { font-size: 13px; }
+  canvas { background: #cfe6ff; border-radius: 16px; }
+</style>
+</head>
+<body>
+<h1>Galleria 3D (strumento di sviluppo) · <small>?view=back per vederle di spalle · ?live=ID per l'animazione</small></h1>
+<div class="grid" id="grid"></div>
+<script type="module">
+  import { MODELS_3D } from '../src/render/three/creatures3d.js';
+  import { renderModel, portraitUrl } from '../src/render/three/spriteRenderer.js';
+  import { FORMS, BOSSES } from '../data/creatures.js';
+  const params = new URLSearchParams(location.search);
+  const view = params.get('view') ?? 'front';
+  const live = params.get('live');
+  const grid = document.getElementById('grid');
+  if (live) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    grid.append(c);
+    const ctx = c.getContext('2d');
+    const zoom = BOSSES[live] ? 1.5 : 1;
+    const loop = (t) => { ctx.clearRect(0, 0, 512, 512); ctx.drawImage(renderModel(live, { view, t: t / 1000, zoom }), 0, 0, 512, 512); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  } else {
+    for (const id of [...Object.keys(MODELS_3D), 'egg:chelotto', 'egg:picchiolo', 'egg:zannetta']) {
+      const zoom = BOSSES[id] ? 1.5 : id.startsWith('egg:') ? 0.62 : 1;
+      const src = view === 'front' ? portraitUrl(id, zoom) : renderModel(id, { view, t: 0.4, zoom }).toDataURL();
+      const name = (FORMS[id] ?? BOSSES[id])?.name ?? id;
+      grid.insertAdjacentHTML('beforeend', `<div class="card"><img src="${src}" alt="${name}"><b>${name}</b></div>`);
+    }
+  }
+</script>
+</body>
+</html>

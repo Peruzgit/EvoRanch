@@ -2,7 +2,7 @@
 
 import { FORMS, BOSSES } from '../../../data/creatures.js';
 import { SYNERGIES } from '../../../data/synergies.js';
-import { spriteImg } from '../../render/sprites.js';
+import { spriteImg } from '../../render/creatureArt.js';
 import { html } from '../dom.js';
 import { hud } from './hud.js';
 import { eventText } from '../battleLog.js';

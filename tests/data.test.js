@@ -11,5 +11,5 @@ test('i dati di gioco sono coerenti', () => {
 test('ci sono 3 linee evolutive da 7 forme ciascuna', () => {
   const byLine = {};
   for (const f of Object.values(FORMS)) byLine[f.line] = (byLine[f.line] ?? 0) + 1;
-  assert.deepEqual(byLine, { gloop: 7, semino: 7, zippit: 7 });
+  assert.deepEqual(byLine, { chelotto: 7, picchiolo: 7, zannetta: 7 });
 });

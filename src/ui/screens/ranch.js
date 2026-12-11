@@ -9,7 +9,7 @@ import { SYNERGIES } from '../../../data/synergies.js';
 import { energyCost } from '../../sim/run.js';
 import { battleStats, getElement, dominantAffinity } from '../../sim/creature.js';
 import { countElements } from '../../sim/synergies.js';
-import { spriteImg, eggImg, getSpriteUrl } from '../../render/sprites.js';
+import { spriteImg, eggImg } from '../../render/creatureArt.js';
 import { html, tip } from '../dom.js';
 import { hud } from './hud.js';
 
@@ -78,8 +78,8 @@ function evoPreview(c, known) {
   const form = FORMS[c.formId];
   if (!form.evolutions.length) return `<div class="evo-tree"><span class="evo-final" ${tip('Forma finale raggiunta')}>🏆</span></div>`;
   const img = (id) => (known(id)
-    ? `<img class="sprite small" src="${getSpriteUrl(FORMS[id])}" alt="${FORMS[id].name}">`
-    : `<img class="sprite small silhouette" src="${getSpriteUrl(FORMS[id])}" alt="???">`);
+    ? spriteImg(FORMS[id], 'small')
+    : spriteImg(FORMS[id], 'small silhouette').replace(`alt="${FORMS[id].name}"`, 'alt="???"'));
   const name = (id) => (known(id) ? FORMS[id].name : '???');
   const nextLv = RULES.stageLevels[form.stage + 1];
 

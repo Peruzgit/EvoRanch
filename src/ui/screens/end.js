@@ -4,7 +4,7 @@ import { FORMS } from '../../../data/creatures.js';
 import { RELICS } from '../../../data/relics.js';
 import { RULES } from '../../../data/rules.js';
 import { runSummary } from '../../sim/run.js';
-import { spriteImg } from '../../render/sprites.js';
+import { spriteImg } from '../../render/creatureArt.js';
 import { html, esc } from '../dom.js';
 import { traitChip } from '../format.js';
 

@@ -144,6 +144,8 @@ main {
   image-rendering: crisp-edges;
   display: block;
 }
+/* Ritratti dei modelli 3D: immagini lisce, non pixel-art */
+.sprite.art3d { image-rendering: auto; }
 .sprite.small { width: 40px; height: 40px; }
 .sprite.mid   { width: 56px; height: 56px; }
 .sprite.big   { width: 80px; height: 80px; }

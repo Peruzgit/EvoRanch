@@ -47,167 +47,167 @@ export const ARCHETYPES = {
 //     stage 1 → 2: `traits`  = basta possedere UNO di questi tratti
 // - `sprite` descrive come disegnare la creatura proceduralmente (step 4).
 export const FORMS = {
-  // ───────── Linea Gloop (Tank) ─────────
-  gloop: {
-    id: 'gloop', name: 'Gloop', line: 'gloop', stage: 0, element: 'acqua', archetype: 'tank',
+  // ───────── Linea Chelotto (Tank · granchi) ─────────
+  chelotto: {
+    id: 'chelotto', name: 'Chelotto', line: 'chelotto', stage: 0, element: 'acqua', archetype: 'tank',
     stats: { hp: 40, atk: 4, spd: 8 },
-    desc: 'Una gelatina curiosa che assorbe tutto ciò che mangia.',
+    desc: 'Un granchietto attaccabrighe: pizzica prima e fa domande dopo.',
     sprite: { shape: 'blob', color: '#7fd1c7', accent: '#4a9c93', extras: [] },
     evolutions: [
-      { to: 'pyroslime', element: 'fuoco' },
-      { to: 'aegisjelly', element: 'acqua' },
-      { to: 'voltcore', element: 'elettro' },
+      { to: 'magmachela', element: 'fuoco' },
+      { to: 'corallarmo', element: 'acqua' },
+      { to: 'voltachela', element: 'elettro' },
     ],
   },
-  pyroslime: {
-    id: 'pyroslime', name: 'Pyroslime', line: 'gloop', stage: 1, element: 'fuoco', archetype: 'tank',
+  magmachela: {
+    id: 'magmachela', name: 'Magmachela', line: 'chelotto', stage: 1, element: 'fuoco', archetype: 'tank',
     bonus: { hp: 12, atk: 3, spd: 1 },
-    desc: 'Il suo corpo ribolle come lava: toccarlo è una pessima idea.',
+    desc: 'Il carapace di roccia vulcanica cova lava sotto la superficie.',
     sprite: { shape: 'blob', color: '#ff7a45', accent: '#c4421b', extras: ['flame'] },
-    evolutions: [{ to: 'infernoze', traits: ['colpo_critico', 'pelle_spinosa'] }],
+    evolutions: [{ to: 'vulcarapace', traits: ['colpo_critico', 'pelle_spinosa'] }],
   },
-  aegisjelly: {
-    id: 'aegisjelly', name: 'Aegisjelly', line: 'gloop', stage: 1, element: 'acqua', archetype: 'tank',
+  corallarmo: {
+    id: 'corallarmo', name: 'Corallarmo', line: 'chelotto', stage: 1, element: 'acqua', archetype: 'tank',
     bonus: { hp: 22, atk: 1, spd: 0 },
-    desc: 'Una medusa corazzata che fa da scudo agli alleati.',
+    desc: 'Coltiva coralli sul guscio e li usa come armatura.',
     sprite: { shape: 'blob', color: '#5aa9ff', accent: '#2a63b8', extras: ['shell'] },
-    evolutions: [{ to: 'bastiomedusa', traits: ['guscio_duro', 'rigenerazione'] }],
+    evolutions: [{ to: 'bastiocorallo', traits: ['guscio_duro', 'rigenerazione'] }],
   },
-  voltcore: {
-    id: 'voltcore', name: 'Voltcore', line: 'gloop', stage: 1, element: 'elettro', archetype: 'tank',
+  voltachela: {
+    id: 'voltachela', name: 'Voltachela', line: 'chelotto', stage: 1, element: 'elettro', archetype: 'tank',
     bonus: { hp: 10, atk: 2, spd: 4 },
-    desc: 'Un nucleo di gelatina carico di elettricità statica.',
+    desc: 'Le bobine sul dorso caricano le chele di elettricità.',
     sprite: { shape: 'blob', color: '#ffe066', accent: '#c9a400', extras: ['spark'] },
-    evolutions: [{ to: 'fulminucleo', traits: ['scatto_fulmineo', 'colpo_critico'] }],
+    evolutions: [{ to: 'tesladonte', traits: ['scatto_fulmineo', 'colpo_critico'] }],
   },
-  infernoze: {
-    id: 'infernoze', name: 'Infernoze', line: 'gloop', stage: 2, element: 'fuoco', archetype: 'tank',
+  vulcarapace: {
+    id: 'vulcarapace', name: 'Vulcarapace', line: 'chelotto', stage: 2, element: 'fuoco', archetype: 'tank',
     bonus: { hp: 20, atk: 6, spd: 2 },
-    desc: 'Un vulcano vivente. Chi lo colpisce si scotta.',
+    desc: 'Porta un vulcano sulla schiena. Chi lo colpisce si scotta.',
     sprite: { shape: 'blob', color: '#ff5a2a', accent: '#8f2a0c', extras: ['flame', 'horns'] },
     evolutions: [],
   },
-  bastiomedusa: {
-    id: 'bastiomedusa', name: 'Bastiomedusa', line: 'gloop', stage: 2, element: 'acqua', archetype: 'tank',
+  bastiocorallo: {
+    id: 'bastiocorallo', name: 'Bastiocorallo', line: 'chelotto', stage: 2, element: 'acqua', archetype: 'tank',
     bonus: { hp: 40, atk: 2, spd: 1 },
-    desc: 'Una fortezza fluttuante dagli abissi. Quasi impossibile da abbattere.',
+    desc: 'Una fortezza vivente degli abissi. Quasi impossibile da abbattere.',
     sprite: { shape: 'blob', color: '#3d8bff', accent: '#1b3f8f', extras: ['shell', 'crown'] },
     evolutions: [],
   },
-  fulminucleo: {
-    id: 'fulminucleo', name: 'Fulminucleo', line: 'gloop', stage: 2, element: 'elettro', archetype: 'tank',
+  tesladonte: {
+    id: 'tesladonte', name: 'Tesladonte', line: 'chelotto', stage: 2, element: 'elettro', archetype: 'tank',
     bonus: { hp: 18, atk: 4, spd: 6 },
-    desc: 'Un reattore di gelatina che scarica fulmini a ogni passo.',
+    desc: 'Tre torri elettriche sul guscio: ogni chelata è un fulmine.',
     sprite: { shape: 'blob', color: '#ffd23d', accent: '#a37c00', extras: ['spark', 'crown'] },
     evolutions: [],
   },
 
-  // ───────── Linea Semino (Tiratore) ─────────
-  semino: {
-    id: 'semino', name: 'Semino', line: 'semino', stage: 0, element: 'natura', archetype: 'tiratore',
+  // ───────── Linea Picchiolo (Tiratore · rapaci) ─────────
+  picchiolo: {
+    id: 'picchiolo', name: 'Picchiolo', line: 'picchiolo', stage: 0, element: 'natura', archetype: 'tiratore',
     stats: { hp: 26, atk: 6, spd: 10 },
-    desc: 'Un germoglio timido che spara semi con sorprendente precisione.',
+    desc: 'Un rapace in miniatura che spara schegge di legno dal becco.',
     sprite: { shape: 'sprout', color: '#9be27a', accent: '#5a9c3a', extras: ['leaves'] },
     evolutions: [
-      { to: 'rovospino', element: 'natura' },
-      { to: 'cenerfiore', element: 'fuoco' },
-      { to: 'ninfeloto', element: 'acqua' },
+      { to: 'rovaquila', element: 'natura' },
+      { to: 'braciuffo', element: 'fuoco' },
+      { to: 'idrairone', element: 'acqua' },
     ],
   },
-  rovospino: {
-    id: 'rovospino', name: 'Rovospino', line: 'semino', stage: 1, element: 'natura', archetype: 'tiratore',
+  rovaquila: {
+    id: 'rovaquila', name: 'Rovaquila', line: 'picchiolo', stage: 1, element: 'natura', archetype: 'tiratore',
     bonus: { hp: 12, atk: 2, spd: 1 },
-    desc: 'Un cespuglio irto di spine che lancia aghi legnosi.',
+    desc: 'Un\'aquila irta di spine che lancia aghi legnosi.',
     sprite: { shape: 'sprout', color: '#4cc764', accent: '#2a7a3a', extras: ['leaves', 'thorns'] },
-    evolutions: [{ to: 'spinarca', traits: ['pelle_spinosa', 'guscio_duro'] }],
+    evolutions: [{ to: 'spinagrifo', traits: ['pelle_spinosa', 'guscio_duro'] }],
   },
-  cenerfiore: {
-    id: 'cenerfiore', name: 'Cenerfiore', line: 'semino', stage: 1, element: 'fuoco', archetype: 'tiratore',
+  braciuffo: {
+    id: 'braciuffo', name: 'Braciuffo', line: 'picchiolo', stage: 1, element: 'fuoco', archetype: 'tiratore',
     bonus: { hp: 6, atk: 4, spd: 1 },
-    desc: 'Un fiore dai petali di brace che sputa scintille.',
+    desc: 'Un gufo di brace: i ciuffi sulla testa sono fiamme vive.',
     sprite: { shape: 'sprout', color: '#ff9a4d', accent: '#c4421b', extras: ['petals'] },
-    evolutions: [{ to: 'fenicorolla', traits: ['colpo_critico', 'rigenerazione'] }],
+    evolutions: [{ to: 'cenerfenice', traits: ['colpo_critico', 'rigenerazione'] }],
   },
-  ninfeloto: {
-    id: 'ninfeloto', name: 'Ninfeloto', line: 'semino', stage: 1, element: 'acqua', archetype: 'tiratore',
+  idrairone: {
+    id: 'idrairone', name: 'Idrairone', line: 'picchiolo', stage: 1, element: 'acqua', archetype: 'tiratore',
     bonus: { hp: 10, atk: 2, spd: 2 },
-    desc: 'Un loto galleggiante che spara getti d\'acqua.',
+    desc: 'Un airone che colpisce con getti d\'acqua ad alta pressione.',
     sprite: { shape: 'sprout', color: '#8fd3ff', accent: '#3d7bb8', extras: ['lotus'] },
-    evolutions: [{ to: 'lotomarea', traits: ['rigenerazione', 'guscio_duro'] }],
+    evolutions: [{ to: 'tempestairone', traits: ['rigenerazione', 'guscio_duro'] }],
   },
-  spinarca: {
-    id: 'spinarca', name: 'Spinarca', line: 'semino', stage: 2, element: 'natura', archetype: 'tiratore',
+  spinagrifo: {
+    id: 'spinagrifo', name: 'Spinagrifo', line: 'picchiolo', stage: 2, element: 'natura', archetype: 'tiratore',
     bonus: { hp: 24, atk: 4, spd: 1 },
-    desc: 'Un antico albero-arciere. Le sue spine non perdonano.',
+    desc: 'Un grifone di rovi. Le sue spine non perdonano.',
     sprite: { shape: 'sprout', color: '#2fa84f', accent: '#14562a', extras: ['leaves', 'thorns', 'crown'] },
     evolutions: [],
   },
-  fenicorolla: {
-    id: 'fenicorolla', name: 'Fenicorolla', line: 'semino', stage: 2, element: 'fuoco', archetype: 'tiratore',
+  cenerfenice: {
+    id: 'cenerfenice', name: 'Cenerfenice', line: 'picchiolo', stage: 2, element: 'fuoco', archetype: 'tiratore',
     bonus: { hp: 12, atk: 8, spd: 2 },
-    desc: 'Un fiore che rinasce dalle proprie ceneri.',
+    desc: 'Rinasce dalle proprie ceneri, ogni volta più furiosa.',
     sprite: { shape: 'sprout', color: '#ff6b3d', accent: '#8f2a0c', extras: ['petals', 'flame'] },
     evolutions: [],
   },
-  lotomarea: {
-    id: 'lotomarea', name: 'Lotomarea', line: 'semino', stage: 2, element: 'acqua', archetype: 'tiratore',
+  tempestairone: {
+    id: 'tempestairone', name: 'Tempestairone', line: 'picchiolo', stage: 2, element: 'acqua', archetype: 'tiratore',
     bonus: { hp: 20, atk: 5, spd: 2 },
-    desc: 'Comanda le maree con un battito di petali.',
+    desc: 'Comanda le maree con un colpo d\'ala.',
     sprite: { shape: 'sprout', color: '#5aa9ff', accent: '#1b3f8f', extras: ['lotus', 'crown'] },
     evolutions: [],
   },
 
-  // ───────── Linea Zippit (Assassino) ─────────
-  zippit: {
-    id: 'zippit', name: 'Zippit', line: 'zippit', stage: 0, element: 'elettro', archetype: 'assassino',
+  // ───────── Linea Zannetta (Assassino · volpi e lupi) ─────────
+  zannetta: {
+    id: 'zannetta', name: 'Zannetta', line: 'zannetta', stage: 0, element: 'elettro', archetype: 'assassino',
     stats: { hp: 22, atk: 7, spd: 14 },
-    desc: 'Un roditore iperattivo che non sta fermo un secondo.',
+    desc: 'Una volpina elettrica nervosa: morde tutto ciò che si muove.',
     sprite: { shape: 'critter', color: '#f2d06b', accent: '#a3842a', extras: [] },
     evolutions: [
-      { to: 'folgoratto', element: 'elettro' },
-      { to: 'ardiglio', element: 'fuoco' },
-      { to: 'muschiatto', element: 'natura' },
+      { to: 'fulmivolpe', element: 'elettro' },
+      { to: 'braciazanna', element: 'fuoco' },
+      { to: 'muschivolpe', element: 'natura' },
     ],
   },
-  folgoratto: {
-    id: 'folgoratto', name: 'Folgoratto', line: 'zippit', stage: 1, element: 'elettro', archetype: 'assassino',
+  fulmivolpe: {
+    id: 'fulmivolpe', name: 'Fulmivolpe', line: 'zannetta', stage: 1, element: 'elettro', archetype: 'assassino',
     bonus: { hp: 6, atk: 3, spd: 4 },
     desc: 'Corre così veloce da lasciare una scia di scintille.',
     sprite: { shape: 'critter', color: '#ffd23d', accent: '#a37c00', extras: ['spark'] },
-    evolutions: [{ to: 'tuonartiglio', traits: ['scatto_fulmineo', 'colpo_critico'] }],
+    evolutions: [{ to: 'tuonolupo', traits: ['scatto_fulmineo', 'colpo_critico'] }],
   },
-  ardiglio: {
-    id: 'ardiglio', name: 'Ardiglio', line: 'zippit', stage: 1, element: 'fuoco', archetype: 'assassino',
+  braciazanna: {
+    id: 'braciazanna', name: 'Braciazanna', line: 'zannetta', stage: 1, element: 'fuoco', archetype: 'assassino',
     bonus: { hp: 6, atk: 5, spd: 2 },
-    desc: 'Artigli roventi e un caratteraccio.',
+    desc: 'Coda di fuoco e un caratteraccio.',
     sprite: { shape: 'critter', color: '#ff7a45', accent: '#8f2a0c', extras: ['flame'] },
-    evolutions: [{ to: 'vulcanide', traits: ['colpo_critico', 'pelle_spinosa'] }],
+    evolutions: [{ to: 'vulcanzanna', traits: ['colpo_critico', 'pelle_spinosa'] }],
   },
-  muschiatto: {
-    id: 'muschiatto', name: 'Muschiatto', line: 'zippit', stage: 1, element: 'natura', archetype: 'assassino',
+  muschivolpe: {
+    id: 'muschivolpe', name: 'Muschivolpe', line: 'zannetta', stage: 1, element: 'natura', archetype: 'assassino',
     bonus: { hp: 12, atk: 3, spd: 2 },
     desc: 'Si mimetizza nel sottobosco e colpisce alle spalle.',
     sprite: { shape: 'critter', color: '#7ccf6a', accent: '#3a7a2a', extras: ['leaves'] },
-    evolutions: [{ to: 'sylvardo', traits: ['rigenerazione', 'scatto_fulmineo'] }],
+    evolutions: [{ to: 'sylvolupo', traits: ['rigenerazione', 'scatto_fulmineo'] }],
   },
-  tuonartiglio: {
-    id: 'tuonartiglio', name: 'Tuonartiglio', line: 'zippit', stage: 2, element: 'elettro', archetype: 'assassino',
+  tuonolupo: {
+    id: 'tuonolupo', name: 'Tuonolupo', line: 'zannetta', stage: 2, element: 'elettro', archetype: 'assassino',
     bonus: { hp: 12, atk: 6, spd: 6 },
-    desc: 'Colpisce come un fulmine: lo vedi solo dopo.',
+    desc: 'Un lupo della tempesta: lo vedi solo dopo il tuono.',
     sprite: { shape: 'critter', color: '#ffe066', accent: '#7a5c00', extras: ['spark', 'horns'] },
     evolutions: [],
   },
-  vulcanide: {
-    id: 'vulcanide', name: 'Vulcanide', line: 'zippit', stage: 2, element: 'fuoco', archetype: 'assassino',
+  vulcanzanna: {
+    id: 'vulcanzanna', name: 'Vulcanzanna', line: 'zannetta', stage: 2, element: 'fuoco', archetype: 'assassino',
     bonus: { hp: 12, atk: 9, spd: 3 },
-    desc: 'Un predatore di roccia fusa dagli occhi ardenti.',
+    desc: 'Un lupo di roccia fusa dagli occhi ardenti.',
     sprite: { shape: 'critter', color: '#e04a1f', accent: '#5c1a06', extras: ['flame', 'horns'] },
     evolutions: [],
   },
-  sylvardo: {
-    id: 'sylvardo', name: 'Sylvardo', line: 'zippit', stage: 2, element: 'natura', archetype: 'assassino',
+  sylvolupo: {
+    id: 'sylvolupo', name: 'Sylvolupo', line: 'zannetta', stage: 2, element: 'natura', archetype: 'assassino',
     bonus: { hp: 22, atk: 5, spd: 4 },
-    desc: 'Il guardiano silenzioso della foresta.',
+    desc: 'Il guardiano feroce della foresta, con corna di rami.',
     sprite: { shape: 'critter', color: '#4cc764', accent: '#1f5c2a', extras: ['leaves', 'crown'] },
     evolutions: [],
   },
@@ -221,7 +221,7 @@ export const BOSSES = {
     id: 'colosso_fango', name: 'Colosso di Fango', element: 'natura', archetype: 'tank', boss: true,
     stats: { hp: 230, atk: 11, spd: 7 },
     traits: ['guscio_duro'],
-    desc: 'Una montagna di fango e radici risvegliata dal torneo.',
+    desc: 'Un golem di fango e radici risvegliato dal torneo.',
     sprite: { shape: 'blob', color: '#8a6a45', accent: '#4f3a22', extras: ['leaves', 'horns'], scale: 1.6 },
   },
   leviatano: {
@@ -230,7 +230,7 @@ export const BOSSES = {
     traits: ['rigenerazione', 'colpo_critico'],
     // Seconda fase: a metà HP si cura e cambia elemento
     phase2: { atHpPct: 0.5, healPct: 0.3, element: 'fuoco', atkBonus: 6 },
-    desc: 'Il signore degli abissi. Nessuno lo ha mai visto due volte.',
+    desc: 'Un serpente marino colossale. Nessuno lo ha mai visto due volte.',
     sprite: { shape: 'blob', color: '#2a4fb8', accent: '#0f1f5c', extras: ['fins', 'crown'], scale: 1.8 },
   },
 };
@@ -243,7 +243,7 @@ export const BOSS_ROUNDS = {
 
 // Starter sbloccabili con la meta-progressione
 export const STARTERS = [
-  { form: 'gloop', unlock: null, unlockDesc: 'Disponibile da subito' },
-  { form: 'semino', unlock: { type: 'reachRound', value: 5 }, unlockDesc: 'Raggiungi il round 5' },
-  { form: 'zippit', unlock: { type: 'winRun' }, unlockDesc: 'Vinci una run' },
+  { form: 'chelotto', unlock: null, unlockDesc: 'Disponibile da subito' },
+  { form: 'picchiolo', unlock: { type: 'reachRound', value: 5 }, unlockDesc: 'Raggiungi il round 5' },
+  { form: 'zannetta', unlock: { type: 'winRun' }, unlockDesc: 'Vinci una run' },
 ];

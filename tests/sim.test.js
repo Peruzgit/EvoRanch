@@ -36,53 +36,53 @@ describe('RNG', () => {
 });
 
 describe('Evoluzione', () => {
-  test('Gloop + Fuoco → Pyroslime al livello 3', () => {
-    const c = createCreature('gloop', 'x');
+  test('Chelotto + Fuoco → Magmachela al livello 3', () => {
+    const c = createCreature('chelotto', 'x');
     applyFood(c, 'bacca_magma');
-    assert.equal(c.formId, 'gloop');
+    assert.equal(c.formId, 'chelotto');
     applyFood(c, 'bacca_magma');
     assert.equal(c.level, 3);
-    assert.equal(c.formId, 'pyroslime');
+    assert.equal(c.formId, 'magmachela');
   });
 
-  test('Gloop + Acqua → Aegisjelly, + Elettro → Voltcore', () => {
-    assert.equal(feed(createCreature('gloop', 'a'), 'alga_abissale', 2).formId, 'aegisjelly');
-    assert.equal(feed(createCreature('gloop', 'b'), 'quarzo_volt', 2).formId, 'voltcore');
+  test('Chelotto + Acqua → Corallarmo, + Elettro → Voltachela', () => {
+    assert.equal(feed(createCreature('chelotto', 'a'), 'alga_abissale', 2).formId, 'corallarmo');
+    assert.equal(feed(createCreature('chelotto', 'b'), 'quarzo_volt', 2).formId, 'voltachela');
   });
 
   test('elemento non previsto → primo ramo', () => {
-    // Gloop non ha un ramo Natura: prende il primo (Pyroslime)
-    assert.equal(feed(createCreature('gloop', 'x'), 'muschio_antico', 2).formId, 'pyroslime');
+    // Chelotto non ha un ramo Natura: prende il primo (Magmachela)
+    assert.equal(feed(createCreature('chelotto', 'x'), 'muschio_antico', 2).formId, 'magmachela');
   });
 
   test('lo Stadio 2 richiede il tratto della ricetta', () => {
-    const c = feed(createCreature('gloop', 'x'), 'bacca_magma', 5);
+    const c = feed(createCreature('chelotto', 'x'), 'bacca_magma', 5);
     assert.equal(c.level, 6);
-    assert.equal(c.formId, 'pyroslime'); // senza tratto resta allo Stadio 1
+    assert.equal(c.formId, 'magmachela'); // senza tratto resta allo Stadio 1
     addTrait(c, 'guscio_duro');           // tratto sbagliato
-    assert.equal(c.formId, 'pyroslime');
+    assert.equal(c.formId, 'magmachela');
     addTrait(c, 'colpo_critico');         // tratto della ricetta
-    assert.equal(c.formId, 'infernoze');
+    assert.equal(c.formId, 'vulcarapace');
     assert.equal(getStage(c), 2);
   });
 
   test("l'evoluzione aggiunge i bonus di statistiche", () => {
-    const c = createCreature('semino', 'x');
+    const c = createCreature('picchiolo', 'x');
     const atkBefore = c.stats.atk;
-    feed(c, 'bacca_magma', 2); // +3 +3 dal cibo, +4 dal Cenerfiore
-    assert.equal(c.formId, 'cenerfiore');
+    feed(c, 'bacca_magma', 2); // +3 +3 dal cibo, +4 dal Braciuffo
+    assert.equal(c.formId, 'braciuffo');
     assert.equal(c.stats.atk, atkBefore + 6 + 4);
   });
 
   test("l'elemento segue l'affinità dominante", () => {
-    const c = createCreature('gloop', 'x');
+    const c = createCreature('chelotto', 'x');
     assert.equal(getElement(c), 'acqua'); // nessuna affinità → elemento base
     applyFood(c, 'quarzo_volt');
     assert.equal(getElement(c), 'elettro');
   });
 
   test('massimo 2 tratti', () => {
-    const c = createCreature('zippit', 'x');
+    const c = createCreature('zannetta', 'x');
     addTrait(c, 'colpo_critico');
     addTrait(c, 'guscio_duro');
     assert.throws(() => addTrait(c, 'rigenerazione'));
@@ -91,7 +91,7 @@ describe('Evoluzione', () => {
   });
 
   test("fondere un uovo dà +1 livello e +10% statistiche", () => {
-    const c = createCreature('gloop', 'x');
+    const c = createCreature('chelotto', 'x');
     fuseEgg(c);
     assert.equal(c.level, 2);
     assert.equal(c.stats.hp, 44);
@@ -100,7 +100,7 @@ describe('Evoluzione', () => {
 
 describe('Formazione e sinergie', () => {
   test('i Tank vanno in Prima Linea, i Tiratori in Seconda', () => {
-    const team = [createCreature('semino', 's'), createCreature('gloop', 'g')];
+    const team = [createCreature('picchiolo', 's'), createCreature('chelotto', 'g')];
     const f = autoFormation(team);
     assert.equal(f.g.row, 0);
     assert.equal(f.s.row, 1);
@@ -113,10 +113,10 @@ describe('Formazione e sinergie', () => {
   });
 
   test('2 Fuoco attiva Furia Ardente, Fuoco+Elettro Tempesta di Plasma', () => {
-    const fire1 = feed(createCreature('gloop', 'a'), 'bacca_magma', 1);
-    const fire2 = feed(createCreature('zippit', 'b'), 'bacca_magma', 1);
+    const fire1 = feed(createCreature('chelotto', 'a'), 'bacca_magma', 1);
+    const fire2 = feed(createCreature('zannetta', 'b'), 'bacca_magma', 1);
     assert.deepEqual(activeSynergies([fire1, fire2]).map((s) => s.id), ['furia_ardente']);
-    const volt = createCreature('zippit', 'c'); // elettro di base
+    const volt = createCreature('zannetta', 'c'); // elettro di base
     assert.deepEqual(activeSynergies([fire1, volt]).map((s) => s.id), ['tempesta_plasma']);
   });
 });
@@ -126,8 +126,8 @@ describe('Battaglia', () => {
 
   test('è deterministica: stesso seed → stessi eventi', () => {
     const make = () => [
-      side(createCreature('gloop', 'a'), createCreature('zippit', 'b')),
-      side(createCreature('semino', 'c'), createCreature('zippit', 'd')),
+      side(createCreature('chelotto', 'a'), createCreature('zannetta', 'b')),
+      side(createCreature('picchiolo', 'c'), createCreature('zannetta', 'd')),
     ];
     const [p1, e1] = make();
     const [p2, e2] = make();
@@ -135,22 +135,22 @@ describe('Battaglia', () => {
   });
 
   test('una squadra molto più forte vince', () => {
-    const strong = feed(createCreature('gloop', 'a'), 'bacca_magma', 5);
-    const weak = createCreature('semino', 'b');
+    const strong = feed(createCreature('chelotto', 'a'), 'bacca_magma', 5);
+    const weak = createCreature('picchiolo', 'b');
     const result = simulateBattle(side(strong), side(weak), 1);
     assert.equal(result.winner, 'player');
     assert.equal(result.reason, 'ko');
   });
 
   test('non modifica le creature originali', () => {
-    const c = createCreature('gloop', 'a');
+    const c = createCreature('chelotto', 'a');
     const copy = JSON.parse(JSON.stringify(c));
-    simulateBattle(side(c), side(createCreature('zippit', 'b')), 5);
+    simulateBattle(side(c), side(createCreature('zannetta', 'b')), 5);
     assert.deepEqual(c, copy);
   });
 
   test('finisce sempre con un evento "end"', () => {
-    const result = simulateBattle(side(createCreature('gloop', 'a')), side(createCreature('gloop', 'b')), 9);
+    const result = simulateBattle(side(createCreature('chelotto', 'a')), side(createCreature('chelotto', 'b')), 9);
     assert.equal(result.events.at(-1).type, 'end');
     assert.ok(result.steps <= RULES.battle.maxActions);
   });
@@ -163,7 +163,7 @@ describe('Run', () => {
     assert.equal(run.coins, 10);
     assert.equal(run.energy, 3);
     assert.equal(run.team.length, 1);
-    assert.equal(run.team[0].formId, 'gloop');
+    assert.equal(run.team[0].formId, 'chelotto');
     assert.equal(run.shop.length, 3);
   });
 
@@ -198,7 +198,7 @@ describe('Run', () => {
     run.coins = 100;
     run.energy = 100;
     for (let i = 0; i < 4; i++) {
-      run.shop[0] = { category: 'egg', id: 'zippit', price: 4, sold: false };
+      run.shop[0] = { category: 'egg', id: 'zannetta', price: 4, sold: false };
       buyItem(run, 0, { mode: 'hatch' });
     }
     assert.equal(run.team.length, 4);
@@ -208,7 +208,7 @@ describe('Run', () => {
   test('fondere una creatura trasferisce un tratto e la rimuove', () => {
     const run = createRun({ seed: 1 });
     run.coins = 100;
-    run.shop[0] = { category: 'egg', id: 'zippit', price: 4, sold: false };
+    run.shop[0] = { category: 'egg', id: 'zannetta', price: 4, sold: false };
     const { hatched } = buyItem(run, 0, { mode: 'hatch' });
     hatched.traits.push('colpo_critico');
     const target = run.team[0];

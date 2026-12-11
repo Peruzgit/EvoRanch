@@ -1,7 +1,7 @@
 // Schermata iniziale: scelta dello starter e avvio della run.
 
 import { FORMS, STARTERS, ARCHETYPES, ELEMENTS } from '../../../data/creatures.js';
-import { spriteImg } from '../../render/sprites.js';
+import { spriteImg } from '../../render/creatureArt.js';
 import { html, tip } from '../dom.js';
 
 // `isUnlocked(starter)` arriva dalla meta-progressione (step 6)

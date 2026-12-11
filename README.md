@@ -9,3 +9,6 @@ Regole e numeri: vedi [DESIGN.md](DESIGN.md).
 ddev start
 ddev launch
 ```
+
+## Crediti
+- Grafica 3D: [three.js](https://threejs.org) (licenza MIT, copia locale in `vendor/three/`).

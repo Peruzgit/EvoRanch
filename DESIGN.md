@@ -48,15 +48,15 @@ Stadio 1: dipende dall'elemento dominante. Stadio 2: Lv 6 + uno dei due tratti r
 
 | Base (archetipo) | Stadio 1 | Stadio 2 (tratti richiesti) |
 |---|---|---|
-| Gloop (Tank) | Fuoco → Pyroslime | Infernoze (Colpo Critico / Pelle Spinosa) |
-| | Acqua → Aegisjelly | Bastiomedusa (Guscio Duro / Rigenerazione) |
-| | Elettro → Voltcore | Fulminucleo (Scatto Fulmineo / Colpo Critico) |
-| Semino (Tiratore) | Natura → Rovospino | Spinarca (Pelle Spinosa / Guscio Duro) |
-| | Fuoco → Cenerfiore | Fenicorolla (Colpo Critico / Rigenerazione) |
-| | Acqua → Ninfeloto | Lotomarea (Rigenerazione / Guscio Duro) |
-| Zippit (Assassino) | Elettro → Folgoratto | Tuonartiglio (Scatto Fulmineo / Colpo Critico) |
-| | Fuoco → Ardiglio | Vulcanide (Colpo Critico / Pelle Spinosa) |
-| | Natura → Muschiatto | Sylvardo (Rigenerazione / Scatto Fulmineo) |
+| Chelotto (Tank) | Fuoco → Magmachela | Vulcarapace (Colpo Critico / Pelle Spinosa) |
+| | Acqua → Corallarmo | Bastiocorallo (Guscio Duro / Rigenerazione) |
+| | Elettro → Voltachela | Tesladonte (Scatto Fulmineo / Colpo Critico) |
+| Picchiolo (Tiratore) | Natura → Rovaquila | Spinagrifo (Pelle Spinosa / Guscio Duro) |
+| | Fuoco → Braciuffo | Cenerfenice (Colpo Critico / Rigenerazione) |
+| | Acqua → Idrairone | Tempestairone (Rigenerazione / Guscio Duro) |
+| Zannetta (Assassino) | Elettro → Fulmivolpe | Tuonolupo (Scatto Fulmineo / Colpo Critico) |
+| | Fuoco → Braciazanna | Vulcanzanna (Colpo Critico / Pelle Spinosa) |
+| | Natura → Muschivolpe | Sylvolupo (Rigenerazione / Scatto Fulmineo) |
 
 ## 5. Arena
 - Griglia per lato: 3 colonne × 2 righe (Prima / Seconda Linea), max 4 creature.
@@ -99,7 +99,7 @@ Stadio 1: dipende dall'elemento dominante. Stadio 2: Lv 6 + uno dei due tratti r
 | Cuore di Riserva | +1 Cuore subito |
 
 ## 8. Meta-progressione
-- Starter: Gloop. Semino: raggiungi il round 5. Zippit: vinci una run.
+- Starter: Chelotto. Picchiolo: raggiungi il round 5. Zannetta: vinci una run.
 - Le uova nello shop sono di tutte le linee; gli sblocchi decidono solo lo starter.
 - EvoDex: registra ogni forma vista con la sua ricetta.
 - Salvataggio in localStorage con checksum SHA-256 + Esporta/Importa JSON.

@@ -5,7 +5,8 @@
 import { FORMS, BOSSES, ELEMENTS } from '../../data/creatures.js';
 import { RULES } from '../../data/rules.js';
 import { createRngState, rng } from '../sim/rng.js';
-import { getSpriteCanvas, getFlashCanvas, shade, SPRITE_SIZE } from './sprites.js';
+import { shade } from './sprites.js';
+import { artSize, drawCreature, needs2DBreath } from './creatureArt.js';
 
 export const W = 960;
 export const H = 540;
@@ -176,7 +177,7 @@ export function unitScale(u) {
 
 // Rettangolo occupato dallo sprite (per i clic e per posizionare barre ed effetti)
 export function unitRect(u) {
-  const s = unitScale(u) * SPRITE_SIZE;
+  const s = unitScale(u) * artSize();
   const x = u.x + (u.offsetX ?? 0);
   const y = u.y + (u.offsetY ?? 0);
   return { x: x - s / 2, y: y - s + s * 0.08, w: s, h: s, cx: x, cy: y - s / 2 };
@@ -188,7 +189,7 @@ export function drawUnit(ctx, u, time) {
   const def = unitDef(u);
   const variant = u.side === 'player' ? 'back' : 'front';
   const phase = (u.phase ?? 0) * 1000;
-  const breathing = u.alive === false ? 0 : Math.sin((time + phase) / 380) * 0.035;
+  const breathing = u.alive === false || !needs2DBreath() ? 0 : Math.sin((time + phase) / 380) * 0.035;
   const blink = variant === 'front' && ((time + phase) % 3400) < 130;
   const r = unitRect(u);
   const sx = 1 + breathing;
@@ -200,24 +201,14 @@ export function drawUnit(ctx, u, time) {
 
   ctx.save();
   ctx.globalAlpha = u.alpha ?? 1;
-  ctx.imageSmoothingEnabled = false;
   // ombra
   ctx.fillStyle = '#0005';
   ctx.beginPath();
   ctx.ellipse(r.cx, u.y + 2, r.w * 0.32, r.w * 0.08, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const sprite = getSpriteCanvas(def, blink ? 'blink' : variant);
-  if (u.side === 'player') {
-    // la tua squadra guarda verso destra: specchiamo lo sprite
-    ctx.translate(x + w, y);
-    ctx.scale(-1, 1);
-    ctx.drawImage(sprite, 0, 0, w, h);
-    if (u.flash) { ctx.globalAlpha = (u.alpha ?? 1) * u.flash; ctx.drawImage(getFlashCanvas(def, variant), 0, 0, w, h); }
-  } else {
-    ctx.drawImage(sprite, x, y, w, h);
-    if (u.flash) { ctx.globalAlpha = (u.alpha ?? 1) * u.flash; ctx.drawImage(getFlashCanvas(def, variant), x, y, w, h); }
-  }
+  // la tua squadra si vede di spalle (guarda verso destra), gli avversari di fronte
+  drawCreature(ctx, def, { x, y, w, h, view: variant, t: time + phase, flash: u.flash ?? 0, blink });
   ctx.restore();
 
   if (u.shield > 0 && u.alive !== false) {
