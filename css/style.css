@@ -451,6 +451,68 @@ main {
 
 .summary-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin: 1rem 0; }
 
+/* ═════════ Arena ═════════ */
+.arena-wrap {
+  position: relative;
+  margin-bottom: 0.75rem;
+  border: 3px solid var(--panel-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 6px 0 #0007;
+  background: #000;
+}
+.arena-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.battle-msg {
+  min-height: 3.2em;
+  padding: 0.6rem 0.9rem;
+  background: #141022;
+  border-top: 3px solid var(--panel-border);
+  font-size: 0.95rem;
+}
+.battle-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+.btn.active { background: var(--accent); color: #2a1f00; border-color: #b8901c; }
+
+.arena-panels {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.arena-panels .panel { margin-bottom: 0; }
+.legend { font-size: 0.85rem; color: var(--text-dim); }
+.dot { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; vertical-align: middle; margin-left: 0.4rem; }
+.dot.front { background: #ff9a3d; }
+.dot.back { background: #5ab4ff; }
+.unit-info {
+  min-height: 7.5rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-2);
+  border: 2px solid var(--panel-border);
+  border-radius: var(--radius);
+}
+.unit-info-head { display: flex; gap: 0.5rem; align-items: baseline; margin-bottom: 0.3rem; }
+.unit-info p { margin: 0.3rem 0 0; font-size: 0.85rem; }
+.boss-warning { color: var(--danger); font-weight: bold; animation: pulse-text 1s infinite; }
+@keyframes pulse-text { 50% { opacity: 0.5; } }
+
+.battle-log.panel summary { cursor: pointer; color: var(--accent); font-family: var(--font-pixel); }
+.battle-log.panel ol { margin-bottom: 0; }
+
 /* ═════════ Modali ═════════ */
 .modal-backdrop {
   position: fixed;
@@ -472,6 +534,7 @@ main {
 /* ═════════ Mobile ═════════ */
 @media (max-width: 860px) {
   .ranch-layout { grid-template-columns: 1fr; }
+  .arena-panels { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   main { padding: 0.5rem; }

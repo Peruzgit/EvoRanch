@@ -42,6 +42,7 @@ export function createRun({ seed, starter = STARTERS[0].form }) {
     discovered: [],
     history: [],
     maxRound: 1,
+    upcoming: null, // avversari del round, generati entrando nell'Arena
   };
   hatch(run, starter);
   rollShop(run);
@@ -148,10 +149,17 @@ export function rerollShop(run) {
 
 // ───────── Formazione e battaglia ─────────
 
+// Entrando nell'Arena si scoprono gli avversari del round. Vengono generati una sola volta per round:
+// tornare al Ranch e rientrare non li cambia.
 export function goToArena(run) {
   if (run.phase !== 'ranch') return fail('Fase non valida');
+  if (!run.upcoming || run.upcoming.round !== run.round) {
+    const r = rng(run.rng);
+    const enemy = generateEnemies(run.round, r);
+    run.upcoming = { round: run.round, enemy, seed: r.int(0, 0x7fffffff) };
+  }
   run.phase = 'formation';
-  return ok();
+  return ok({ enemy: run.upcoming.enemy });
 }
 
 export function backToRanch(run) {
@@ -167,10 +175,9 @@ export function moveCreature(run, uid, row, col) {
 
 export function startBattle(run) {
   if (run.phase !== 'formation') return fail('Prima schiera la squadra');
-  const r = rng(run.rng);
-  const enemy = generateEnemies(run.round, r);
-  const battleSeed = r.int(0, 0x7fffffff);
-  const result = simulateBattle({ team: run.team, formation: run.formation }, enemy, battleSeed);
+  const { enemy, seed } = run.upcoming;
+  run.upcoming = null;
+  const result = simulateBattle({ team: run.team, formation: run.formation }, enemy, seed);
   const won = result.winner === 'player';
 
   // Monete: base + interessi sui risparmi + reliquie

@@ -3,7 +3,7 @@
 // Non disegna niente: produce una lista di EVENTI che la grafica (step 5) riprodurrà come animazione.
 // Tipi di evento (ogni evento ha `type` e `step` = numero dell'azione in corso):
 //   synergy  { side, synergyId }
-//   aoe      { side, targets: [{ id, damage }] }              danno ad area iniziale
+//   aoe      { side, targets: [{ id, damage, absorbed }] }    danno ad area iniziale
 //   shield   { id, amount }                                   scudo ottenuto
 //   heal     { id, amount }
 //   attack   { source, target, damage, absorbed, crit, ranged, ability }
@@ -35,6 +35,7 @@ function makeUnits(side, team, formation) {
         uid: c.uid,
         name: getName(c),
         formId: c.formId ?? null,
+        level: c.level,
         bossId: c.bossId ?? null,
         element: getElement(c),
         archetype: getArchetype(c),
@@ -90,7 +91,11 @@ export function simulateBattle(player, enemy, seed) {
         emit({ type: 'shield', id: u.id, amount });
       }));
       if (type === 'openingAoe') aoeQueue.push(() => {
-        const targets = sideUnits(side === 'player' ? 'enemy' : 'player').map((t) => ({ id: t.id, damage: dealDamage(null, t, value) }));
+        const targets = sideUnits(side === 'player' ? 'enemy' : 'player').map((t) => {
+          const shieldBefore = t.shield;
+          const damage = dealDamage(null, t, value);
+          return { id: t.id, damage, absorbed: shieldBefore - t.shield };
+        });
         emit({ type: 'aoe', side, targets });
         targets.forEach(({ id }) => checkDeath(units.find((u) => u.id === id)));
       });

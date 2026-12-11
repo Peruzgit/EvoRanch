@@ -7,8 +7,14 @@ import { STARTERS } from '../../data/creatures.js';
 import { RULES } from '../../data/rules.js';
 import { seedFromString } from '../sim/rng.js';
 import {
-  createRun, buyItem, rerollShop, fuseCreatures, goToArena, startBattle, continueRun, chooseRelic, findCreature,
+  createRun, buyItem, rerollShop, fuseCreatures, goToArena, backToRanch, moveCreature, startBattle, continueRun,
+  chooseRelic, findCreature,
 } from '../sim/run.js';
+import { W, H, themeForRound } from '../render/scene.js';
+import { FormationView } from '../render/formationView.js';
+import { BattlePlayer } from '../render/battlePlayer.js';
+import { eventText } from './battleLog.js';
+import { arenaScreen, unitInfoHtml } from './screens/arena.js';
 import { initTooltips, hideTooltip } from './tooltip.js';
 import { modalHtml } from './modals.js';
 import { titleScreen } from './screens/title.js';
@@ -22,9 +28,70 @@ const state = {
   run: null,
   pending: null,   // azione a metà: { type: 'slot'|'egg-fuse', index } | { type: 'fuse', sourceUid }
   modal: null,
+  arena: null,     // { mode: 'formation'|'battle', view, message, log, ended }
+  speed: 1,        // velocità della battaglia (resta tra un round e l'altro)
 };
 
 let root;
+
+// Il canvas dell'Arena è UNO solo e sopravvive ai render: dopo ogni render viene
+// re-inserito nel segnaposto #arena-mount, così l'animazione non si interrompe.
+const arenaCanvas = document.createElement('canvas');
+arenaCanvas.width = W;
+arenaCanvas.height = H;
+arenaCanvas.className = 'arena-canvas';
+
+function closeArena() {
+  state.arena?.view.destroy();
+  state.arena = null;
+}
+
+function openFormation() {
+  closeArena();
+  const run = state.run;
+  const view = new FormationView(arenaCanvas, {
+    run,
+    theme: themeForRound(run.round),
+    onMove: (uid, row, col) => {
+      const res = moveCreature(run, uid, row, col);
+      if (!res.ok) toast(res.error, 'error');
+    },
+    onHover: (unit) => {
+      const box = document.getElementById('unit-info');
+      if (box) box.innerHTML = unitInfoHtml(unit);
+    },
+  });
+  state.arena = { mode: 'formation', view };
+  view.start();
+}
+
+function openBattle() {
+  closeArena();
+  const run = state.run;
+  const arena = { mode: 'battle', view: null, message: '', log: [], ended: false };
+  arena.view = new BattlePlayer(arenaCanvas, run.lastBattle.result, {
+    theme: themeForRound(run.lastBattle.round),
+    formatEvent: eventText,
+    onMessage: (text) => {
+      arena.message = text;
+      arena.log.push(text);
+      const box = document.getElementById('battle-msg');
+      if (box) box.innerHTML = text;
+      const log = document.getElementById('battle-log');
+      if (log) {
+        log.insertAdjacentHTML('beforeend', `<li>${text}</li>`);
+        log.scrollTop = log.scrollHeight;
+      }
+    },
+    onEnd: () => {
+      arena.ended = true;
+      render();
+    },
+  });
+  arena.view.setSpeed(state.speed);
+  state.arena = arena;
+  arena.view.start();
+}
 
 // ───────── Messaggi a comparsa ─────────
 
@@ -142,16 +209,36 @@ const actions = {
     handle(rerollShop(state.run));
   },
 
-  // Provvisorio: allo step 5 qui ci sarà la schermata di schieramento e l'arena animata
   fight() {
     state.pending = null;
-    const r1 = goToArena(state.run);
-    if (!r1.ok) return toast(r1.error, 'error');
-    handle(startBattle(state.run));
+    const res = goToArena(state.run);
+    if (!res.ok) return toast(res.error, 'error');
+    openFormation();
     window.scrollTo({ top: 0 });
   },
 
+  'back-ranch'() {
+    closeArena();
+    handle(backToRanch(state.run));
+  },
+
+  'start-battle'() {
+    const res = startBattle(state.run);
+    if (!res.ok) return toast(res.error, 'error');
+    openBattle();
+  },
+
+  speed({ value }) {
+    state.speed = Number(value);
+    state.arena?.view.setSpeed(state.speed);
+  },
+
+  skip() {
+    state.arena?.view.skip();
+  },
+
   continue() {
+    closeArena();
     handle(continueRun(state.run));
     window.scrollTo({ top: 0 });
   },
@@ -161,6 +248,7 @@ const actions = {
   },
 
   'to-title'() {
+    closeArena();
     state.screen = 'title';
     state.run = null;
   },
@@ -173,7 +261,12 @@ function screenHtml() {
   const run = state.run;
   switch (run.phase) {
     case 'ranch': return ranchScreen({ run, pending: state.pending, known: isKnown });
-    case 'result': return resultScreen({ run });
+    case 'formation':
+      if (state.arena?.mode !== 'formation') openFormation();
+      return arenaScreen({ run, arena: state.arena, speed: state.speed });
+    case 'result':
+      if (state.arena?.mode === 'battle') return arenaScreen({ run, arena: state.arena, speed: state.speed });
+      return resultScreen({ run });
     case 'relic': return relicScreen({ run });
     case 'victory':
     case 'gameover': return endScreen({ run });
@@ -184,6 +277,10 @@ function screenHtml() {
 function render() {
   hideTooltip();
   root.innerHTML = screenHtml() + modalHtml(state.modal, state.run);
+  // Re-inserisce il canvas dell'Arena (se la schermata lo prevede)
+  root.querySelector('#arena-mount')?.append(arenaCanvas);
+  const log = root.querySelector('#battle-log');
+  if (log) log.scrollTop = log.scrollHeight;
 }
 
 // ───────── Avvio ─────────

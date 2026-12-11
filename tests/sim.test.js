@@ -233,6 +233,18 @@ describe('Run', () => {
     assert.equal(run.energy, RULES.energyPerRound);
   });
 
+  test("gli avversari si vedono entrando nell'Arena e restano gli stessi", async () => {
+    const { backToRanch } = await import('../src/sim/run.js');
+    const run = createRun({ seed: 3 });
+    const first = goToArena(run).enemy;
+    assert.ok(first.team.length >= 1);
+    backToRanch(run);
+    const again = goToArena(run).enemy;
+    assert.deepEqual(again, first);
+    startBattle(run);
+    assert.equal(run.upcoming, null);
+  });
+
   test('stesso seed e stesse scelte → stessa run', () => {
     const a = playRun(createRun({ seed: 77 }));
     const b = playRun(createRun({ seed: 77 }));

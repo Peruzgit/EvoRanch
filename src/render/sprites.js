@@ -92,7 +92,8 @@ function outline(g) {
 
 // ───────── Creature ─────────
 
-function drawCreature(g, def) {
+// opts.back = vista di schiena (senza faccia) · opts.blink = occhi chiusi
+function drawCreature(g, def, opts = {}) {
   const { shape, color, accent, extras = [] } = def.sprite;
   const has = (e) => extras.includes(e);
   const stage = def.boss ? 2 : def.stage;
@@ -161,16 +162,25 @@ function drawCreature(g, def) {
     }
   }
 
-  // — Faccia —
+  // — Faccia (non visibile di schiena) —
   const ey = Math.round(cy - ry * 0.1);
   const eyeColor = def.boss ? '#ff4040' : '#ffffff';
   const exL = Math.round(cx - rx * 0.42) - 1;
   const exR = Math.round(cx + rx * 0.42) - 1;
-  g.rect(exL, ey - 1, 2, 3, eyeColor);
-  g.rect(exR, ey - 1, 2, 3, eyeColor);
-  g.rect(exL + 1, ey, 1, 2, OUTLINE);
-  g.rect(exR, ey, 1, 2, OUTLINE);
-  g.rect(cx - 1, ey + 3, 2, 1, OUTLINE);
+  if (opts.back) {
+    // di schiena: solo un riflesso più scuro sulla nuca
+    g.rect(cx - 2, ey, 4, 1, shade(color, -0.15));
+  } else if (opts.blink) {
+    g.rect(exL, ey + 1, 2, 1, OUTLINE);
+    g.rect(exR, ey + 1, 2, 1, OUTLINE);
+    g.rect(cx - 1, ey + 3, 2, 1, OUTLINE);
+  } else {
+    g.rect(exL, ey - 1, 2, 3, eyeColor);
+    g.rect(exR, ey - 1, 2, 3, eyeColor);
+    g.rect(exL + 1, ey, 1, 2, OUTLINE);
+    g.rect(exR, ey, 1, 2, OUTLINE);
+    g.rect(cx - 1, ey + 3, 2, 1, OUTLINE);
+  }
 
   // — Davanti al corpo —
   if (has('leaves')) {
@@ -242,8 +252,31 @@ function cached(key, draw) {
 }
 
 // `def` = una forma (FORMS[...]) o un boss (BOSSES[...])
-export const getSpriteCanvas = (def) => cached(`c:${def.id}`, (g) => drawCreature(g, def)).canvas;
-export const getSpriteUrl = (def) => cached(`c:${def.id}`, (g) => drawCreature(g, def)).url;
+// `variant` = 'front' (default) | 'back' (di schiena) | 'blink' (occhi chiusi)
+const VARIANT_OPTS = { front: {}, back: { back: true }, blink: { blink: true } };
+export const getSpriteCanvas = (def, variant = 'front') =>
+  cached(`c:${def.id}:${variant}`, (g) => drawCreature(g, def, VARIANT_OPTS[variant])).canvas;
+export const getSpriteUrl = (def) => cached(`c:${def.id}:front`, (g) => drawCreature(g, def)).url;
+
+// Sagoma bianca della creatura: si disegna sopra lo sprite per il "lampo" quando viene colpita
+const flashCache = new Map();
+export function getFlashCanvas(def, variant = 'front') {
+  const key = `${def.id}:${variant}`;
+  if (!flashCache.has(key)) {
+    const canvas = document.createElement('canvas');
+    canvas.width = N;
+    canvas.height = N;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(getSpriteCanvas(def, variant), 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, N, N);
+    flashCache.set(key, canvas);
+  }
+  return flashCache.get(key);
+}
+
+export const SPRITE_SIZE = N;
 export const getEggUrl = (formId) => cached(`egg:${formId}`, (g) => drawEgg(g, formId)).url;
 
 export function spriteImg(def, cls = '') {
